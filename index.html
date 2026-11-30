@@ -675,7 +675,7 @@ html,body{overflow-x:clip}
       "<div class='sect'>بياناتك</div><div class='oform'>" +
       "<label>الاسم<input type='text' id='oName' placeholder='اكتب اسمك' autocomplete='name' value='" + esc(me.name) + "'></label>" +
       "<label>رقم الموبايل<input type='tel' id='oPhone' placeholder='01xxxxxxxxx' inputmode='numeric' autocomplete='tel' maxlength='11' aria-describedby='phHint' value='" + esc(me.phone) + "'><small id='phHint' class='phhint'>11 رقم</small></label>" +
-      "<label id='addrWrap'>العنوان<input type='text' id='oAddr' placeholder='العنوان بالتفصيل' autocomplete='street-address' value='" + esc(me.addr) + "'></label>" +
+      "<label id='addrWrap'>العنوان <small id='addrHint' class='phhint'>لو الطلب توصيل</small><input type='text' id='oAddr' placeholder='الشارع، رقم العمارة، الدور' autocomplete='street-address' value='" + esc(me.addr) + "'></label>" +
       "<label>ملاحظات (اختياري)<textarea id='oNote' rows='2' placeholder='أي ملاحظات على الطلب'>" + esc(checkout.note) + "</textarea></label></div>" +
       "<p class='onote'>بياناتك بتتحفظ على الجهاز ده لتسهيل الطلب الجاي. متستخدمش بيانات حقيقية على جهاز مش بتاعك.</p><div class='sect'>الدفع</div>" + pays +
       (vc ? "<div class='vcbox' id='vcBox'>حوّل إجمالي الطلب على " + esc(vc.name) + " وابعت صورة التحويل في الواتساب.<div class='n'>" + copyBtn(vc.number) + "<span>" + esc(vc.number) + "</span></div></div>" : "") +
@@ -687,7 +687,7 @@ html,body{overflow-x:clip}
     var ph = $("#oPhone"); if (ph.value) ph.dispatchEvent(new Event("input", { bubbles: true }));
   }
   function syncCheckoutUI() {
-    var z = zoneObj(); $("#addrWrap").style.display = z.id === "pickup" ? "none" : "";
+    var z = zoneObj(); var hint = $("#addrHint"); if (hint) hint.textContent = z.id === "pickup" ? "لو الطلب توصيل" : "مطلوب للتوصيل";
     var vc = $("#vcBox"), p = R.payments.filter(function (x) { return x.id === checkout.pay; })[0];
     if (vc) vc.classList.toggle("on", !!(p && p.number));
     $$(".opt", pbody).forEach(function (l) { var i = $("input[type=radio]", l); if (i) l.classList.toggle("on", i.checked); });
@@ -710,7 +710,7 @@ html,body{overflow-x:clip}
     L.push("الإجمالي: " + (subtotal() + z.fee) + " " + R.currency);
     L.push("الدفع: " + p.name + (p.number ? " (هحوّل على " + p.number + ")" : ""));
     L.push("الاسم: " + f.name); L.push("الموبايل: " + f.phone);
-    if (z.id !== "pickup") L.push("العنوان: " + f.addr);
+    if (f.addr) L.push("العنوان: " + f.addr);
     if (f.note) L.push("ملاحظات: " + f.note);
     return L.join("\n");
   }
