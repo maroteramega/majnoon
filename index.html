@@ -940,7 +940,18 @@ html,body{overflow-x:clip}
   }
   function applyState(st) {
     if (!st) return;
-    if (st.hours && st.hours.open != null) { R.hours = st.hours; R.demo = false; repaintOpen(); }
+    if (st.hours && st.hours.open != null) {
+      R.hours = st.hours;
+      if (st.hours.open !== st.hours.close) R.demo = false;
+      repaintOpen();
+      if (st.hours.label) {
+        var lb = $(".ti b"); if (lb) lb.textContent = st.hours.label;
+        $$(".locrow").forEach(function (row) {
+          var bb = $("b", row);
+          if (bb && bb.textContent.indexOf("المواعيد") > -1) { var sp = $("span", row); if (sp) sp.textContent = st.hours.label; }
+        });
+      }
+    }
     if (st.delivery) {
       if (st.delivery.zones && st.delivery.zones.length) R.delivery.zones = st.delivery.zones;
       if (st.delivery.minOrder != null) R.delivery.minOrder = st.delivery.minOrder;
