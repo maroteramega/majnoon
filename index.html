@@ -285,6 +285,10 @@ button.cbtn.wa{display:block;width:100%;border:0;cursor:pointer;font:inherit;fon
 .oform input#oPhone.ok{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.22)}
 .phhint{font-size:12px;font-weight:600;color:var(--ink2);opacity:.75}
 .phhint.bad{color:#ff5a66;opacity:1}.phhint.ok{color:#22c55e;opacity:1}
+</style><style>
+.copybtn{margin-inline-start:auto;flex:none;border:1px solid var(--acc);background:transparent;color:var(--acc);font:inherit;font-weight:800;font-size:13px;padding:8px 16px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.copybtn:hover{background:var(--acc);color:#fff}.copybtn:active{transform:scale(.95)}
+.copybtn.done{background:#22c55e;border-color:#22c55e;color:#fff}
 </style></head>
 <body>
 <div id="intro" role="button" aria-label="ادخل الموقع">
@@ -358,7 +362,7 @@ button.cbtn.wa{display:block;width:100%;border:0;cursor:pointer;font:inherit;fon
   
   
   <div class="subh">الدفع</div>
-  <div class="locrow"><span class="paylogos"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vodafone Cash"><g> <path d="M47.95 23.952a23.993 23.993 0 0 1-24 24 23.907 23.907 0 0 1-23.9-24 23.886 23.886 0 0 1 23.9-23.9 23.972 23.972 0 0 1 24 23.9" fill="#e60000" fill-rule="evenodd" /> <path d="M47.95 23.952a23.993 23.993 0 0 1-24 24 23.907 23.907 0 0 1-23.9-24 23.886 23.886 0 0 1 23.9-23.9 23.972 23.972 0 0 1 24 23.9z" fill="none" stroke="#fff" stroke-miterlimit="2.613" stroke-width=".216" /> <path d="M37.877 25.142a13.023 13.023 0 0 1-13.222 12.822c-8.051 0-13.536-7.04-13.395-14.929 0-11.532 9.626-20.867 21.519-20.867q.743 0 1.472.049c-4.245 2.056-7.143 5.907-7.288 10.353a12.92 12.92 0 0 1 10.914 12.572" fill="#fff" fill-rule="evenodd" /> </g></svg></span><div><b>فودافون كاش</b><span class="num">01067763081</span></div></div>
+  <div class="locrow"><span class="paylogos"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vodafone Cash"><g> <path d="M47.95 23.952a23.993 23.993 0 0 1-24 24 23.907 23.907 0 0 1-23.9-24 23.886 23.886 0 0 1 23.9-23.9 23.972 23.972 0 0 1 24 23.9" fill="#e60000" fill-rule="evenodd" /> <path d="M47.95 23.952a23.993 23.993 0 0 1-24 24 23.907 23.907 0 0 1-23.9-24 23.886 23.886 0 0 1 23.9-23.9 23.972 23.972 0 0 1 24 23.9z" fill="none" stroke="#fff" stroke-miterlimit="2.613" stroke-width=".216" /> <path d="M37.877 25.142a13.023 13.023 0 0 1-13.222 12.822c-8.051 0-13.536-7.04-13.395-14.929 0-11.532 9.626-20.867 21.519-20.867q.743 0 1.472.049c-4.245 2.056-7.143 5.907-7.288 10.353a12.92 12.92 0 0 1 10.914 12.572" fill="#fff" fill-rule="evenodd" /> </g></svg></span><div><b>فودافون كاش</b><span class="num" id="vcNum">01067763081</span></div><button type="button" class="copybtn" id="vcCopy" aria-label="نسخ رقم فودافون كاش">نسخ</button></div>
  </div>
 </section>
 
@@ -681,6 +685,16 @@ if(location.hash&&document.getElementById(location.hash.slice(1))){var f=documen
   if(!v.length){if(h){h.textContent="11 رقم";h.className="phhint"}return}
   if(/^01[0-25][0-9]{8}$/.test(v)){el.classList.add("ok");if(h){h.textContent="الرقم تمام ✓";h.className="phhint ok"}if(er)er.hidden=true}
   else{el.classList.add("bad");if(h){h.textContent=v.length+" من 11 رقم";h.className="phhint bad"}}
+ });
+})();
+</script><script>
+(function(){
+ var b=document.getElementById("vcCopy"); if(!b)return;
+ var num="01067763081", t;
+ function done(){b.textContent="تم النسخ ✓";b.classList.add("done");clearTimeout(t);t=setTimeout(function(){b.textContent="نسخ";b.classList.remove("done")},2000)}
+ function fallback(){var x=document.createElement("textarea");x.value=num;x.setAttribute("readonly","");x.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(x);x.select();x.setSelectionRange(0,20);try{document.execCommand("copy")}catch(e){}document.body.removeChild(x);done()}
+ b.addEventListener("click",function(){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(num).then(done,fallback)}else fallback();
  });
 })();
 </script></body>
