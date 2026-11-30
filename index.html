@@ -279,6 +279,12 @@ button.cbtn.wa{display:block;width:100%;border:0;cursor:pointer;font:inherit;fon
 .collage .c-main{aspect-ratio:4/3}
 .collage .c-main img.hslide{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;opacity:0;transition:opacity 1.1s ease}
 .collage .c-main img.hslide.on{opacity:1}
+</style><style>
+.oform input#oPhone{direction:ltr;text-align:right;transition:border-color .2s,box-shadow .2s}
+.oform input#oPhone.bad{border-color:#e11d2e;box-shadow:0 0 0 3px rgba(225,29,46,.18)}
+.oform input#oPhone.ok{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.22)}
+.phhint{font-size:12px;font-weight:600;color:var(--ink2);opacity:.75}
+.phhint.bad{color:#ff5a66;opacity:1}.phhint.ok{color:#22c55e;opacity:1}
 </style></head>
 <body>
 <div id="intro" role="button" aria-label="ادخل الموقع">
@@ -432,7 +438,7 @@ function renderOrderChoice(){
   (orderItems.length?"<div class='ototal'>الإجمالي: "+fmtTotal()+" جنيه</div>":"")+
   "<div class='oform'>"+
    "<label>الاسم<input type='text' id='oName' placeholder='اكتب اسمك' autocomplete='name'></label>"+
-   "<label>رقم الموبايل<input type='tel' id='oPhone' placeholder='01xxxxxxxxx' inputmode='tel' autocomplete='tel'></label>"+
+   "<label>رقم الموبايل<input type='tel' id='oPhone' placeholder='01xxxxxxxxx' inputmode='numeric' autocomplete='tel' maxlength='11' aria-describedby='phHint'><small id='phHint' class='phhint'>11 رقم</small></label>"+
    "<label>العنوان<input type='text' id='oAddr' placeholder='العنوان بالتفصيل' autocomplete='street-address'></label>"+
    "<label>ملاحظات (اختياري)<textarea id='oNote' rows='2' placeholder='أي ملاحظات على الطلب'></textarea></label>"+
    "<p class='oerr' id='oErr' hidden></p>"+
@@ -499,6 +505,8 @@ pbody.addEventListener("click",function(e){
   var nt=((document.getElementById("oNote")||{}).value||"").trim();
   var err=document.getElementById("oErr");
   if(!nm||!ph||!ad){if(err){err.hidden=false;err.textContent="لازم تكتب الاسم والموبايل والعنوان."}return}
+  if(!/^01[0-25][0-9]{8}$/.test(ph)){var pe=document.getElementById("oPhone");if(pe){pe.classList.add("bad");pe.classList.remove("ok")}if(err){err.hidden=false;err.textContent="رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01."}return}
+  if(err)err.hidden=true;
   var lines=["طلب جديد من موقع المجنون:"];
   orderItems.forEach(function(it,ix){lines.push((ix+1)+") "+it.name+" — "+it.qty+" × "+it.price+" = "+(it.qty*it.price)+" جنيه")});
   if(orderItems.length)lines.push("الإجمالي: "+fmtTotal()+" جنيه");
@@ -661,5 +669,19 @@ if(location.hash&&document.getElementById(location.hash.slice(1))){var f=documen
  }catch(e){}
 })();
 </script>
-</body>
+<script>
+(function(){
+ var AR="٠١٢٣٤٥٦٧٨٩";
+ document.addEventListener("input",function(e){
+  var el=e.target; if(!el||el.id!=="oPhone")return;
+  var v=el.value.replace(/[٠-٩]/g,function(d){return AR.indexOf(d)}).replace(/[^0-9]/g,"").slice(0,11);
+  if(v!==el.value)el.value=v;
+  var h=document.getElementById("phHint"),er=document.getElementById("oErr");
+  el.classList.remove("ok","bad");
+  if(!v.length){if(h){h.textContent="11 رقم";h.className="phhint"}return}
+  if(/^01[0-25][0-9]{8}$/.test(v)){el.classList.add("ok");if(h){h.textContent="الرقم تمام ✓";h.className="phhint ok"}if(er)er.hidden=true}
+  else{el.classList.add("bad");if(h){h.textContent=v.length+" من 11 رقم";h.className="phhint bad"}}
+ });
+})();
+</script></body>
 </html>
