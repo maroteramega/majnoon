@@ -1011,5 +1011,19 @@ html,body{overflow-x:clip}
 })();
 
 </script>
+<style id="nocopy">html,body{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;-moz-user-select:text;user-select:text;-webkit-touch-callout:default}img,svg{-webkit-user-drag:none;user-drag:none}@media print{html,body{display:none!important}}</style>
+<script id="nocopy-js">
+(function(){
+ try{if(window.top!==window.self){document.documentElement.style.display="none";try{window.top.location=window.self.location}catch(e){}}}catch(e){document.documentElement.style.display="none"}
+ function ed(t){return t&&t.closest&&t.closest("input,textarea,select,[contenteditable='true']")}
+ ["contextmenu","copy","cut","dragstart","selectstart"].forEach(function(ev){
+  document.addEventListener(ev,function(e){if(!ed(e.target))e.preventDefault()},true);
+ });
+ document.addEventListener("keydown",function(e){
+  var k=(e.key||"").toLowerCase(),c=e.ctrlKey||e.metaKey;
+  if(e.key==="F12"||(c&&e.shiftKey&&"ijcek".indexOf(k)>-1)||(c&&"usp".indexOf(k)>-1)||(c&&!ed(e.target)&&(k==="a"||k==="c"||k==="x"))){e.preventDefault();e.stopPropagation()}
+ },true);
+})();
+</script>
 </body>
 </html>
