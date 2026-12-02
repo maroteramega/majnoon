@@ -557,8 +557,26 @@ html,body{overflow-x:clip}
 
   /* ---------- النافذة المنبثقة ---------- */
   var ov = $("#ov"), pbody = $("#pbody"), panel = $("#panel"), lastFocus = null;
-  function openP(html) { lastFocus = document.activeElement; pbody.innerHTML = html; ov.classList.add("show"); ov.setAttribute("aria-hidden", "false"); document.body.classList.add("lock"); panel.scrollTop = 0; panel.focus(); }
-  function closeP() { ov.classList.remove("show"); ov.setAttribute("aria-hidden", "true"); document.body.classList.remove("lock"); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  /* زرار الرجوع: كل طبقة بتتقفل الأول قبل ما نخرج من الموقع */
+  var layerStack = [], suppressPop = false;
+  function pushLayer(n) { layerStack.push(n); try { history.pushState({ l: n }, ""); } catch (e) {} }
+  function popLayer(n, keepHist) {
+    var i = layerStack.lastIndexOf(n); if (i < 0) return false;
+    layerStack.splice(i, 1);
+    if (!keepHist) { suppressPop = true; try { history.back(); } catch (e) {} }
+    return true;
+  }
+  window.addEventListener("popstate", function () {
+    if (suppressPop) { suppressPop = false; return; }
+    var top = layerStack.pop();
+    if (top === "panel") { closePdom(); return; }
+    if (top === "fab") { fabWrap.classList.remove("open"); return; }
+    var h = (location.hash || "").slice(1), f = h && document.getElementById(h);
+    showFolder((f && f.classList.contains("folder")) ? h : $(".folder").id, false);
+  });
+  function openP(html) { lastFocus = document.activeElement; pbody.innerHTML = html; ov.classList.add("show"); ov.setAttribute("aria-hidden", "false"); document.body.classList.add("lock"); panel.scrollTop = 0; panel.focus(); if (layerStack.indexOf("panel") < 0) pushLayer("panel"); }
+  function closePdom() { ov.classList.remove("show"); ov.setAttribute("aria-hidden", "true"); document.body.classList.remove("lock"); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  function closeP() { closePdom(); popLayer("panel"); }
   $("#x").onclick = closeP;
   ov.addEventListener("click", function (e) { if (e.target === ov) closeP(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ov.classList.contains("show")) closeP(); });
@@ -742,7 +760,7 @@ html,body{overflow-x:clip}
     if (t.name === "zone") { checkout.zone = t.value; syncCheckoutUI(); $("#cartTotals").innerHTML = totalsHtml(); return; }
     if (t.name === "pay") { checkout.pay = t.value; return syncCheckoutUI(); }
     if (t.dataset.rm && favs[t.dataset.rm]) { delete favs[t.dataset.rm]; save(K.fav, favs); syncFavs(); var sc = panel.scrollTop; openFavs(); panel.scrollTop = sc; return; }
-    if (t.dataset.favAdd) { closeP(); return openOptions(t.dataset.favAdd); }
+    if (t.dataset.favAdd) { return openOptions(t.dataset.favAdd); }
     if (t.dataset.favAll) { Object.keys(favs).forEach(addPlain); return openCart(); }
   });
   pbody.addEventListener("input", function (e) {
@@ -800,16 +818,16 @@ html,body{overflow-x:clip}
 
   /* ---------- زرار التواصل السريع + روابط ---------- */
   var fabWrap = $("#fabWrap");
-  $("#fabMain").onclick = function (e) { e.stopPropagation(); fabWrap.classList.toggle("open"); };
-  document.addEventListener("click", function (e) { if (!fabWrap.contains(e.target)) fabWrap.classList.remove("open"); });
-  $("#fabLoc").addEventListener("click", function () { fabWrap.classList.remove("open"); });
+  $("#fabMain").onclick = function (e) { e.stopPropagation(); if (fabWrap.classList.contains("open")) { fabWrap.classList.remove("open"); popLayer("fab"); } else { fabWrap.classList.add("open"); pushLayer("fab"); } };
+  document.addEventListener("click", function (e) { if (!fabWrap.contains(e.target) && fabWrap.classList.contains("open")) { fabWrap.classList.remove("open"); popLayer("fab"); } });
+  $("#fabLoc").addEventListener("click", function () { fabWrap.classList.remove("open"); popLayer("fab"); });
   if (R.mapUrl) { var fl = $("#fabLoc"); fl.href = R.mapUrl; fl.target = "_blank"; fl.rel = "noopener"; }
   $("#fabCall").setAttribute("href", telHref());
-  $("#fabCall").addEventListener("click", function () { fabWrap.classList.remove("open"); });
+  $("#fabCall").addEventListener("click", function () { fabWrap.classList.remove("open"); popLayer("fab"); });
   function wireLink(id, url, label) {
     var el = $(id); if (!el) return;
     if (url) { el.href = url; el.target = "_blank"; el.rel = "noopener"; return; }
-    el.addEventListener("click", function (e) { e.preventDefault(); fabWrap.classList.remove("open"); openP("<h3 id='pt'>" + label + "</h3><p class='pending'>مكان فاضي: لينك " + label + " هيتحط هنا أول ما يوصل من المحل.</p>"); });
+    el.addEventListener("click", function (e) { e.preventDefault(); fabWrap.classList.remove("open"); popLayer("fab", true); openP("<h3 id='pt'>" + label + "</h3><p class='pending'>مكان فاضي: لينك " + label + " هيتحط هنا أول ما يوصل من المحل.</p>"); });
   }
   wireLink("#fabFb", R.facebook, "فيسبوك"); wireLink("#footFb", R.facebook, "فيسبوك");
   [$("#fabWa"), $("#footWa")].forEach(function (el) { if (el) { el.href = waLink(""); el.target = "_blank"; el.rel = "noopener"; } });
@@ -821,7 +839,7 @@ html,body{overflow-x:clip}
     tabs.forEach(function (t) { t.classList.toggle("on", t.getAttribute("href") === "#" + id); });
     var shown = document.getElementById(id); if (shown) $$(".rv", shown).forEach(function (el) { el.classList.add("in"); });
     var at = $("#tabs .tab.on"); if (at && at.scrollIntoView) { try { at.scrollIntoView({ inline: "center", block: "nearest" }); } catch (e) {} }
-    if (push && history.replaceState) history.replaceState(null, "", "#" + id);
+    if (push) { try { history.pushState(null, "", "#" + id); } catch (e) {} }
   }
   tabs.forEach(function (t) { t.addEventListener("click", function (e) { e.preventDefault(); showFolder(t.getAttribute("href").slice(1), true); }); });
   var qIn = $("#q");
